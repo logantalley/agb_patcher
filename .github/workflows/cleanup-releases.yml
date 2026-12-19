@@ -1,0 +1,79 @@
+name: Expire old releases
+# Patched CIAs only need to exist until they are installed. This deletes patch-*/dump-* releases
+# (and their tags and session pages) once they are older than CIA_RETENTION_DAYS.
+on:
+  schedule:
+    - cron: "37 7 * * *"   # daily
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list what would be deleted"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      # Repository variable; 0 keeps everything forever. Keep the default in sync with patch-agb-cias.yml.
+      RETENTION_DAYS: ${{ vars.CIA_RETENTION_DAYS || '30' }}
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}
+    steps:
+      - name: Find expired releases
+        id: find
+        run: |
+          if [ "$RETENTION_DAYS" -le 0 ]; then
+            echo "CIA_RETENTION_DAYS is $RETENTION_DAYS, so nothing expires."
+            echo "count=0" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          cutoff=$(date -u -d "-${RETENTION_DAYS} days" +%s)
+          gh api --paginate "repos/$REPO/releases?per_page=100" --jq \
+            ".[] | select(.tag_name | test(\"^(patch|dump)-\")) | select((.created_at | fromdateiso8601) < $cutoff) | .tag_name" \
+            > expired.txt
+          echo "Releases older than $RETENTION_DAYS days:"
+          cat expired.txt
+          echo "count=$(grep -c . expired.txt || true)" >> "$GITHUB_OUTPUT"
+
+      - name: Delete releases and tags
+        if: steps.find.outputs.count != '0' && env.DRY_RUN != 'true'
+        run: |
+          while read -r tag; do
+            [ -n "$tag" ] || continue
+            echo "Deleting $tag"
+            gh release delete "$tag" --cleanup-tag --yes -R "$REPO" || echo "::warning::Could not delete $tag"
+          done < expired.txt
+
+      - name: Checkout gh-pages
+        if: steps.find.outputs.count != '0' && env.DRY_RUN != 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+          path: pages
+
+      - name: Checkout scripts
+        if: steps.find.outputs.count != '0' && env.DRY_RUN != 'true'
+        uses: actions/checkout@v4
+        with:
+          path: main
+          sparse-checkout: .github/scripts
+
+      - name: Remove expired session pages
+        if: steps.find.outputs.count != '0' && env.DRY_RUN != 'true'
+        working-directory: pages
+        run: |
+          git config user.name  "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          for i in 1 2 3 4 5; do
+            python3 ../main/.github/scripts/pages.py prune --site . --tags $(cat ../expired.txt)
+            git add -A
+            git commit -q -m "Expire $(grep -c . ../expired.txt) session(s)" || { echo "Nothing to commit"; exit 0; }
+            git push origin HEAD:gh-pages && exit 0
+            sleep $((RANDOM % 5 + i * 2))
+            git fetch -q origin gh-pages && git reset -q --hard origin/gh-pages
+          done
+          exit 1

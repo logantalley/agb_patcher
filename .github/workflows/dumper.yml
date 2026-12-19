@@ -38,8 +38,11 @@ jobs:
 
       - name: Fetch CIAs from URLs
         shell: pwsh
+        env:
+          CIA_URLS: ${{ github.event.inputs.cia_urls }}   # via env so URLs can't inject script
         run: |
-          $urls = "${{ github.event.inputs.cia_urls }}" -split "`n" |
+          $ProgressPreference = 'SilentlyContinue'
+          $urls = $env:CIA_URLS -split "\r?\n" |
                   ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' }
           $i = 1
           foreach ($url in $urls) {
@@ -110,7 +113,7 @@ jobs:
         id: tag
         shell: pwsh
         run: |
-          $tag = "dump-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+          $tag = "dump-$(Get-Date -AsUTC -Format 'yyyyMMdd-HHmmss')-r$env:GITHUB_RUN_ID"
           echo "tag=$tag" >> $env:GITHUB_OUTPUT
           Write-Host "Tag: $tag"
 
