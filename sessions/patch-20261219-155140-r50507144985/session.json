@@ -1,0 +1,18 @@
+{
+  "tag": "patch-20261219-155140-r50507144985",
+  "run_id": "50507144985",
+  "repo": "logantalley/agb_patcher",
+  "created": "2026-12-19T15:52:10+00:00",
+  "expires": "2027-01-18T15:52:10+00:00",
+  "titles": [
+    {
+      "num": 1,
+      "name": "Ghost Grey v1.0.5",
+      "file": "processed-cia-1.cia",
+      "size": 34112448,
+      "url": "https://github.com/logantalley/agb_patcher/releases/download/patch-20261219-155140-r50507144985/processed-cia-1.cia",
+      "qr": "qr/processed-cia-1.cia.png"
+    }
+  ],
+  "failed": []
+}

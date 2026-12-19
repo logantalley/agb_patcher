@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GBA.PATCH: patch-20261219-155140-r50507144985</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0a0f;--panel:#0f0f1a;--border:#1e2040;--accent:#00ffcc;--accent2:#4da3ff;
+--red:#e94560;--text:#c8d0e0;--dim:#6a7090}
+body{background:var(--bg);color:var(--text);font-family:'Share Tech Mono',ui-monospace,monospace;
+min-height:100vh;padding:2rem 1.25rem}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:999;
+background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.13) 2px,rgba(0,0,0,.13) 4px)}
+header,main,footer{max-width:1100px;margin:0 auto}
+header{margin-bottom:2rem;display:flex;align-items:center;justify-content:space-between;
+flex-wrap:wrap;gap:1rem;border-bottom:1px solid var(--border);padding-bottom:1.5rem}
+.logo{font-family:'Orbitron',sans-serif;font-weight:900;font-size:clamp(1.3rem,3vw,2rem);
+color:var(--accent);text-shadow:0 0 20px rgba(0,255,204,.35);text-decoration:none}
+.logo span{color:var(--red)}
+.meta{font-size:.7rem;color:var(--dim);letter-spacing:.1em;margin-top:.35rem}
+.meta b{color:var(--text);font-weight:normal}
+.btn{font-family:'Orbitron',sans-serif;font-size:.6rem;font-weight:700;letter-spacing:.1em;
+text-transform:uppercase;color:var(--dim);border:1px solid var(--border);padding:.55rem 1rem;
+border-radius:4px;text-decoration:none;transition:color .15s,border-color .15s}
+.btn:hover{color:var(--text);border-color:var(--dim)}
+.notice{max-width:1100px;margin:0 auto 1.5rem;font-size:.72rem;line-height:1.6;color:var(--dim);
+border:1px dashed var(--border);border-radius:6px;padding:.75rem 1rem}
+.notice.warn{color:var(--red);border-color:rgba(233,69,96,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:1.5rem}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:8px;padding:1.25rem 1rem;
+display:flex;flex-direction:column;align-items:center;gap:.7rem;transition:border-color .2s}
+.card:hover{border-color:rgba(0,255,204,.3)}
+.head{display:flex;align-items:center;gap:.7rem;width:100%}
+.game-icon{width:48px;height:48px;flex:none;image-rendering:pixelated;border-radius:8px;border:1px solid var(--border)}
+.label{font-size:.78rem;line-height:1.35;word-break:break-word}
+.sub{font-size:.62rem;color:var(--dim);margin-top:.15rem}
+.qr{position:relative;z-index:1000;width:180px;height:180px;background:#fff;padding:6px;border-radius:6px;image-rendering:pixelated;cursor:zoom-in}
+/* z-index above the scanline overlay so the 3DS camera sees a clean code */
+.qr.big{position:fixed;inset:0;margin:auto;width:min(90vw,90vh);height:min(90vw,90vh);z-index:1001;
+cursor:zoom-out;box-shadow:0 0 0 100vmax rgba(0,0,0,.85)}
+.links{display:flex;gap:1rem;font-size:.66rem}
+.links a,.links button{color:var(--accent2);background:none;border:0;font:inherit;cursor:pointer;
+text-decoration:none;opacity:.8}
+.links a:hover,.links button:hover{opacity:1;text-decoration:underline}
+footer{margin-top:3rem;border-top:1px solid var(--border);padding-top:1.5rem;font-size:.66rem;
+color:var(--dim);letter-spacing:.08em;display:flex;gap:1.25rem;flex-wrap:wrap}
+footer a{color:var(--dim)}
+</style>
+</head>
+<body data-expires="2027-01-18T15:52:10+00:00">
+<header>
+  <div>
+    <a class="logo" href="../../">GBA<span>.</span>PATCH</a>
+    <div class="meta"><b>patch-20261219-155140-r50507144985</b> &bull; 1 title(s) &bull; 2026-12-19 15:52 UTC &bull; expires <b>2027-01-18</b></div>
+  </div>
+  <a class="btn" href="../../">&#8592; New session</a>
+</header>
+<div class="notice">On the 3DS: open <b>FBI</b> &rarr; <b>Remote Install</b> &rarr; <b>Scan QR Code</b>. Click a QR code to enlarge it.</div>
+<div class="notice warn" id="expired" hidden>This session has expired. The download links no longer work. Patch the titles again to get new ones.</div>
+
+<main><div class="grid">
+    <div class="card">
+      <div class="head"><div><div class="label">Ghost Grey v1.0.5</div><div class="sub"></div></div></div>
+      <img class="qr" src="qr/processed-cia-1.cia.png" alt="QR code for Ghost Grey v1.0.5" title="Click to enlarge">
+      <div class="sub">processed-cia-1.cia &bull; 32.5 MB</div>
+      <div class="links"><a href="https://github.com/logantalley/agb_patcher/releases/download/patch-20261219-155140-r50507144985/processed-cia-1.cia">Download</a><button type="button" data-copy="https://github.com/logantalley/agb_patcher/releases/download/patch-20261219-155140-r50507144985/processed-cia-1.cia">Copy URL</button></div>
+    </div>
+</div></main>
+<footer>
+  <a href="https://github.com/logantalley/agb_patcher/releases/tag/patch-20261219-155140-r50507144985">Release on GitHub</a>
+  <a href="https://github.com/logantalley/agb_patcher/actions/runs/50507144985">Workflow run</a>
+  <a href="session.json">session.json</a>
+</footer>
+<script>
+document.querySelectorAll('.qr').forEach(q=>q.addEventListener('click',()=>q.classList.toggle('big')));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.qr.big').forEach(q=>q.classList.remove('big'))});
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(b.dataset.copy);const t=b.textContent;b.textContent='Copied';
+  setTimeout(()=>b.textContent=t,1200)}catch(e){prompt('Copy this URL',b.dataset.copy)}}));
+const exp=document.body.dataset.expires;
+if(exp&&new Date(exp)<new Date()){const n=document.getElementById('expired');if(n)n.hidden=false}
+</script>
+</body>
+</html>

@@ -6,199 +6,96 @@
   <title>GBA.PATCH</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <!-- This file lives in site/ on main. The patch workflow copies it to gh-pages; edit it on main, not on gh-pages. -->
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
     :root {
-      --bg:      #0a0a0f;
-      --surface: #0f0f1a;
-      --border:  #1a1a3a;
-      --accent:  #00ffcc;
-      --red:     #e94560;
-      --text:    #c8d8e8;
-      --muted:   #4a5a6a;
-      --glow:    0 0 24px rgba(0,255,204,0.35);
+      --bg: #0a0a0f; --surface: #0f0f1a; --border: #1a1a3a;
+      --accent: #00ffcc; --accent2: #4da3ff; --red: #e94560;
+      --text: #c8d8e8; --muted: #5a6a7a;
+      --glow: 0 0 24px rgba(0,255,204,0.35);
     }
-
     body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: 'Share Tech Mono', monospace;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 2rem;
+      background: var(--bg); color: var(--text);
+      font-family: 'Share Tech Mono', ui-monospace, monospace;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 3rem 1.25rem;
     }
-
-    /* Scanlines */
     body::before {
-      content: '';
-      position: fixed; inset: 0;
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 100;
       background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.1) 2px, rgba(0,0,0,0.1) 4px);
-      pointer-events: none; z-index: 100;
     }
-
-    /* Grid */
     body::after {
-      content: '';
-      position: fixed; inset: 0;
+      content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 0;
       background-image:
         linear-gradient(rgba(0,255,204,0.025) 1px, transparent 1px),
         linear-gradient(90deg, rgba(0,255,204,0.025) 1px, transparent 1px);
       background-size: 40px 40px;
-      pointer-events: none; z-index: 0;
     }
-
-    .container {
-      position: relative; z-index: 1;
-      width: 100%; max-width: 620px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 2.5rem;
-    }
-
+    .container { position: relative; z-index: 1; width: 100%; max-width: 640px; }
+    header { text-align: center; margin-bottom: 2.5rem; }
     .logo {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 900;
-      font-size: clamp(2rem, 6vw, 3.2rem);
-      letter-spacing: 0.08em;
-      color: var(--accent);
-      text-shadow: var(--glow);
+      font-family: 'Orbitron', sans-serif; font-weight: 900;
+      font-size: clamp(2rem, 6vw, 3.2rem); letter-spacing: 0.08em;
+      color: var(--accent); text-shadow: var(--glow);
     }
     .logo span { color: var(--red); text-shadow: 0 0 24px rgba(233,69,96,0.5); }
+    .tagline { margin-top: 0.6rem; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.2em; text-transform: uppercase; }
 
-    .tagline {
-      margin-top: 0.6rem;
-      font-size: 0.7rem;
-      color: var(--muted);
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 2rem; }
+    .card + .card { margin-top: 1.5rem; }
+    h2, label {
+      display: block; font-size: 0.65rem; font-weight: normal; letter-spacing: 0.2em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 0.6rem;
     }
-
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 2rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.65rem;
-      letter-spacing: 0.2em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.6rem;
-    }
-
     textarea {
-      width: 100%;
-      height: 140px;
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      color: var(--text);
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 0.8rem;
-      padding: 0.75rem;
-      resize: vertical;
-      outline: none;
-      transition: border-color 0.2s;
+      width: 100%; height: 140px; background: var(--bg); border: 1px solid var(--border);
+      border-radius: 6px; color: var(--text); font-family: inherit; font-size: 0.8rem;
+      padding: 0.75rem; resize: vertical; outline: none; transition: border-color 0.2s;
     }
     textarea:focus { border-color: var(--accent); }
     textarea::placeholder { color: var(--muted); }
+    .hint { font-size: 0.65rem; color: var(--muted); margin-top: 0.5rem; line-height: 1.5; }
 
-    .hint {
-      font-size: 0.62rem;
-      color: var(--muted);
-      margin-top: 0.5rem;
-      line-height: 1.5;
-    }
-
-    .btn-row {
-      margin-top: 1.5rem;
-      display: flex;
-      gap: 0.75rem;
-      align-items: center;
-    }
-
+    .btn-row { margin-top: 1.5rem; display: flex; gap: 0.75rem; align-items: center; }
     button {
-      font-family: 'Orbitron', sans-serif;
-      font-weight: 700;
-      font-size: 0.7rem;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      padding: 0.75rem 1.75rem;
-      border-radius: 6px;
-      border: none;
-      cursor: pointer;
-      background: var(--accent);
-      color: #000;
+      font-family: 'Orbitron', sans-serif; font-weight: 700; font-size: 0.7rem;
+      letter-spacing: 0.15em; text-transform: uppercase; padding: 0.75rem 1.75rem;
+      border-radius: 6px; border: none; cursor: pointer; background: var(--accent); color: #000;
       transition: opacity 0.15s, box-shadow 0.15s;
     }
     button:hover:not(:disabled) { box-shadow: var(--glow); }
     button:disabled { opacity: 0.4; cursor: not-allowed; }
+    button.ghost { background: none; color: var(--muted); border: 1px solid var(--border); padding: 0.5rem 1rem; font-size: 0.6rem; }
+    #status { font-size: 0.72rem; color: var(--muted); flex: 1; text-align: right; }
 
-    #status {
-      font-size: 0.7rem;
-      color: var(--muted);
-      flex: 1;
-      text-align: right;
-    }
-
-    .progress {
-      margin-top: 1.5rem;
-      display: none;
-    }
+    .progress { margin-top: 1.5rem; display: none; }
     .progress.visible { display: block; }
+    .steps { list-style: none; display: grid; gap: 0.45rem; margin-bottom: 1rem; }
+    .steps li { font-size: 0.72rem; color: var(--muted); display: flex; gap: 0.6rem; align-items: center; }
+    .steps li::before { content: '○'; width: 1em; text-align: center; }
+    .steps li.active { color: var(--text); }
+    .steps li.active::before { content: '◐'; color: var(--accent); animation: spin 1s steps(4) infinite; }
+    .steps li.done::before { content: '●'; color: var(--accent); }
+    .steps li.fail { color: var(--red); }
+    .steps li.fail::before { content: '✕'; color: var(--red); }
+    @keyframes spin { 0% { content: '◐'; } 25% { content: '◓'; } 50% { content: '◑'; } 75% { content: '◒'; } }
+    .steps .t { margin-left: auto; font-size: 0.62rem; color: var(--muted); }
 
-    .progress-bar-wrap {
-      height: 3px;
-      background: var(--border);
-      border-radius: 2px;
-      overflow: hidden;
-      margin-bottom: 0.6rem;
-    }
-
-    .progress-bar {
-      height: 100%;
-      background: var(--accent);
-      width: 0%;
-      transition: width 0.4s ease;
-      box-shadow: 0 0 8px var(--accent);
-    }
-
-    .progress-bar.indeterminate {
-      width: 40%;
-      animation: slide 1.4s ease-in-out infinite;
-    }
-
-    @keyframes slide {
-      0%   { transform: translateX(-100%); }
-      100% { transform: translateX(350%); }
-    }
-
-    .log {
-      font-size: 0.65rem;
-      color: var(--muted);
-      letter-spacing: 0.05em;
-    }
-
-    .log .ok  { color: var(--accent); }
+    .log { font-size: 0.66rem; color: var(--muted); line-height: 1.6; }
+    .log .ok { color: var(--accent); }
     .log .err { color: var(--red); }
+    .log a, .sessions a, footer a { color: var(--accent2); }
 
-    footer {
-      margin-top: 2rem;
-      text-align: center;
-      font-size: 0.6rem;
-      color: var(--muted);
-      letter-spacing: 0.1em;
-    }
-    footer a { color: var(--muted); }
+    .sessions { list-style: none; display: grid; gap: 0.35rem; }
+    .sessions li { font-size: 0.72rem; display: flex; gap: 0.75rem; align-items: baseline; }
+    .sessions a { text-decoration: none; flex: none; }
+    .sessions a:hover { text-decoration: underline; }
+    .sessions .names { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.65rem; }
+    .sessions .expired a { color: var(--muted); text-decoration: line-through; }
+    .empty { font-size: 0.7rem; color: var(--muted); }
+
+    footer { margin-top: 2rem; text-align: center; font-size: 0.62rem; color: var(--muted); letter-spacing: 0.1em; }
   </style>
 </head>
 <body>
@@ -209,152 +106,243 @@
   </header>
 
   <div class="card">
-    <label for="urls">CIA Download URLs — one per line</label>
-    <textarea id="urls" placeholder="https://example.com/game1.cia&#10;https://example.com/game2.cia"></textarea>
-    <div class="hint">Paste direct links to .cia files. Each will be sleep-patched and gamma-corrected for 3DS.</div>
+    <label for="urls">CIA download URLs, one per line</label>
+    <textarea id="urls" spellcheck="false" placeholder="https://example.com/game1.cia&#10;https://example.com/game2.cia"></textarea>
+    <div class="hint">Paste direct links to .cia files. Each one gets the sleep patch and gamma correction for the 3DS. When it finishes, this page opens the session with QR codes for FBI.</div>
 
     <div class="btn-row">
-      <button id="runBtn" onclick="run()">⚡ Patch</button>
+      <button id="runBtn" type="button">⚡ Patch</button>
       <span id="status"></span>
     </div>
 
     <div class="progress" id="progress">
-      <div class="progress-bar-wrap">
-        <div class="progress-bar indeterminate" id="bar"></div>
-      </div>
+      <ol class="steps" id="steps">
+        <li data-step="dispatch">Start workflow<span class="t"></span></li>
+        <li data-step="queued">Wait for a runner<span class="t"></span></li>
+        <li data-step="running">Patch CIAs and publish release<span class="t"></span></li>
+        <li data-step="pages">Publish session page<span class="t"></span></li>
+      </ol>
       <div class="log" id="log"></div>
     </div>
   </div>
 
-  <footer>
-    GBA.PATCH &bull; <a href="https://github.com/OWNER/REPO">GitHub</a>
-  </footer>
+  <div class="card">
+    <h2>Recent sessions</h2>
+    <ul class="sessions" id="sessions"><li class="empty">Loading…</li></ul>
+  </div>
+
+  <footer id="footer"></footer>
 </div>
 
 <script>
-  // ── CONFIG — update these two values ──────────────────────────────────────
+  // ── CONFIG ────────────────────────────────────────────────────────────────
   const WORKER_URL = "https://polished-shape-982d.talleylh.workers.dev";
-  const PAGES_BASE = "https://logantalley.github.io/agb_patcher";
+  const REPO       = "logantalley/agb_patcher";
+  // Resolved from this page's own location, so it works on any Pages URL or custom domain.
+  const SITE_BASE  = new URL(".", location.href).href;
   // ──────────────────────────────────────────────────────────────────────────
 
-  let polling = false;
+  const STORE_KEY     = "gbapatch.pendingRun";
+  const STATUS_EVERY  = 5000;           // ms between workflow status polls
+  const PAGES_EVERY   = 4000;           // ms between session-page polls
+  const PAGES_TIMEOUT = 6 * 60 * 1000;  // a Pages deploy usually takes 30–90 s
+  const RUN_STALE     = 2 * 60 * 60 * 1000;
 
-  function setStatus(msg, cls = "") {
-    const el = document.getElementById("status");
-    el.textContent = msg;
-    el.className = cls;
-  }
+  const $ = id => document.getElementById(id);
+  const runUrl = id => `https://github.com/${REPO}/actions/runs/${id}`;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const fresh = path => fetch(new URL(path, SITE_BASE).href + "?t=" + Date.now(), { cache: "no-store" });
 
-  function log(msg, cls = "") {
-    const el = document.getElementById("log");
+  $("footer").innerHTML = `GBA.PATCH &bull; <a href="https://github.com/${REPO}">GitHub</a> &bull; <a href="https://github.com/${REPO}/releases">Releases</a>`;
+
+  function setStatus(msg) { $("status").textContent = msg; }
+
+  function log(msg, cls = "", link) {
     const line = document.createElement("div");
     if (cls) line.className = cls;
-    line.textContent = msg;
-    el.appendChild(line);
-    el.scrollTop = el.scrollHeight;
+    line.append(msg);
+    if (link) {
+      const a = document.createElement("a");
+      a.href = link.href; a.textContent = link.text; a.target = "_blank"; a.rel = "noopener";
+      line.append(" ", a);
+    }
+    $("log").appendChild(line);
   }
 
-  function setProgress(visible, indeterminate = true) {
-    document.getElementById("progress").classList.toggle("visible", visible);
-    document.getElementById("bar").classList.toggle("indeterminate", indeterminate);
+  const stepTimes = {};
+  function step(name, state) {
+    const order = ["dispatch", "queued", "running", "pages"];
+    const idx = order.indexOf(name);
+    order.forEach((s, i) => {
+      const li = document.querySelector(`[data-step="${s}"]`);
+      if (i < idx) { if (!li.classList.contains("done")) finishStep(s); }
+      else if (i === idx) {
+        li.className = state;
+        if (state === "active" && !stepTimes[s]) stepTimes[s] = Date.now();
+        if (state !== "active") finishStep(s, state);
+      }
+    });
+  }
+  function finishStep(s, state = "done") {
+    const li = document.querySelector(`[data-step="${s}"]`);
+    li.className = state;
+    if (stepTimes[s]) li.querySelector(".t").textContent = Math.round((Date.now() - stepTimes[s]) / 1000) + "s";
   }
 
-  async function run() {
-    if (polling) return;
+  function busy(on) {
+    $("runBtn").disabled = on;
+    $("urls").disabled = on;
+    $("progress").classList.add("visible");
+  }
 
-    const raw  = document.getElementById("urls").value.trim();
-    const urls = raw.split("\n").map(u => u.trim()).filter(Boolean);
-    if (urls.length === 0) { setStatus("Paste at least one URL"); return; }
+  function fail(msg, runId) {
+    log(msg, "err", runId ? { href: runUrl(runId), text: "Open the workflow log →" } : null);
+    setStatus("Failed");
+    localStorage.removeItem(STORE_KEY);
+    $("runBtn").disabled = false;
+    $("urls").disabled = false;
+  }
 
-    document.getElementById("runBtn").disabled = true;
-    document.getElementById("log").innerHTML   = "";
-    setProgress(true);
-    setStatus("Dispatching workflow…");
-    log("Sending " + urls.length + " URL(s) to patcher…");
+  async function start() {
+    const urls = $("urls").value.split("\n").map(u => u.trim()).filter(Boolean);
+    if (!urls.length) { setStatus("Paste at least one URL"); return; }
+    const bad = urls.filter(u => !/^https?:\/\/\S+$/i.test(u));
+    if (bad.length) { setStatus("Not a valid URL: " + bad[0].slice(0, 40)); return; }
 
-    let run_id;
+    $("log").innerHTML = "";
+    document.querySelectorAll(".steps li").forEach(li => { li.className = ""; li.querySelector(".t").textContent = ""; });
+    busy(true);
+    step("dispatch", "active");
+    setStatus("Dispatching…");
+
+    let runId;
     try {
-      const res = await fetch(WORKER_URL + "/trigger", {
+      const res  = await fetch(WORKER_URL + "/trigger", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ urls })
       });
-      const data = await res.json();
-      if (!res.ok || data.error) throw new Error(data.error || "Dispatch failed");
-      run_id = data.run_id;
-      log("Workflow started — run #" + run_id, "ok");
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || data.error) throw new Error(data.error || `HTTP ${res.status}`);
+      runId = data.run_id;
+      if (!runId) throw new Error("the worker did not return a run id");
     } catch (e) {
-      log("Error: " + e.message, "err");
-      setStatus("Failed to start");
-      setProgress(false);
-      document.getElementById("runBtn").disabled = false;
-      return;
+      step("dispatch", "fail");
+      return fail("Could not start the workflow: " + e.message);
     }
 
-    // Poll run status
-    polling = true;
-    let dots = 0;
-    const statusPoll = setInterval(async () => {
-      try {
-        const res  = await fetch(WORKER_URL + "/status?run_id=" + run_id);
-        const data = await res.json();
-        dots = (dots + 1) % 4;
-        setStatus("Running" + ".".repeat(dots + 1));
+    localStorage.setItem(STORE_KEY, JSON.stringify({ runId, started: Date.now(), count: urls.length }));
+    log(`Run #${runId} started for ${urls.length} URL(s).`, "ok", { href: runUrl(runId), text: "View on GitHub" });
+    follow(runId);
+  }
 
-        if (data.status === "completed") {
-          clearInterval(statusPoll);
-          if (data.conclusion === "success") {
-            log("Workflow complete — waiting for pages…", "ok");
-            waitForSession();
-          } else {
-            log("Workflow failed: " + (data.conclusion || "unknown"), "err");
-            setStatus("Failed");
-            setProgress(false);
-            document.getElementById("runBtn").disabled = false;
-            polling = false;
+  async function follow(runId) {
+    busy(true);
+    step("queued", "active");
+    setStatus("Queued…");
+
+    // 1. Wait for the workflow run to finish.
+    while (true) {
+      let data;
+      try {
+        const res = await fetch(WORKER_URL + "/status?run_id=" + encodeURIComponent(runId));
+        data = await res.json();
+      } catch (e) {
+        await sleep(STATUS_EVERY);
+        continue;   // transient network or worker error: keep going
+      }
+      if (data.status === "in_progress") { step("running", "active"); setStatus("Patching…"); }
+      else if (data.status === "queued" || data.status === "waiting" || data.status === "pending") { step("queued", "active"); }
+
+      if (data.status === "completed") {
+        if (data.conclusion !== "success") {
+          step("running", "fail");
+          return fail(`Workflow finished with "${data.conclusion || "unknown"}".`, runId);
+        }
+        break;
+      }
+      await sleep(STATUS_EVERY);
+    }
+
+    // 2. Wait for this run's own session page. The page polls sessions/runs/<run_id>.json,
+    //    which only this run writes, so it never sends you to an older session.
+    step("pages", "active");
+    setStatus("Publishing page…");
+    log("Patching done. Waiting for GitHub Pages to deploy…");
+    const deadline = Date.now() + PAGES_TIMEOUT;
+    let info = null;
+    while (Date.now() < deadline) {
+      try {
+        if (!info) {
+          const r = await fresh(`sessions/runs/${runId}.json`);
+          if (r.ok) info = await r.json();
+        }
+        if (info) {
+          const p = await fresh(info.path + "index.html");
+          if (p.ok) {
+            step("pages", "done");
+            localStorage.removeItem(STORE_KEY);
+            setStatus("Done!");
+            log("Session ready. Opening…", "ok");
+            setTimeout(() => { location.href = new URL(info.path, SITE_BASE).href; }, 600);
+            return;
           }
         }
-      } catch (e) {
-        log("Status poll error: " + e.message, "err");
-      }
-    }, 6000);
+      } catch (e) { /* not deployed yet */ }
+      await sleep(PAGES_EVERY);
+    }
+
+    step("pages", "fail");
+    if (info) {
+      fail("The session page is taking a long time to deploy. Your CIAs are already in the release:", null);
+      log("", "", { href: `https://github.com/${REPO}/releases/tag/${info.tag}`, text: `Release ${info.tag} →` });
+      log("", "", { href: new URL(info.path, SITE_BASE).href, text: "Try the session page →" });
+    } else {
+      fail("The session page did not appear. Check the workflow's pages job.", runId);
+    }
   }
 
-  async function waitForSession() {
-    setStatus("Building session page…");
-    let attempts = 0;
-    const maxAttempts = 20;
-
-    const poll = setInterval(async () => {
-      attempts++;
-      try {
-        const res  = await fetch(PAGES_BASE + "/sessions/latest.txt?t=" + Date.now());
-        const tag  = (await res.text()).trim();
-        if (!tag) return;
-
-        // Verify the session page actually exists
-        const pageRes = await fetch(PAGES_BASE + "/sessions/" + tag + "/index.html", { method: "HEAD" });
-        if (pageRes.ok) {
-          clearInterval(poll);
-          log("Session ready — redirecting…", "ok");
-          setStatus("Done!");
-          setProgress(false);
-          setTimeout(() => { window.location.href = PAGES_BASE + "/sessions/" + tag + "/"; }, 800);
-        }
-      } catch (e) {
-        // not ready yet, keep polling
+  async function loadSessions() {
+    const ul = $("sessions");
+    try {
+      const r = await fresh("sessions/index.json");
+      if (!r.ok) throw new Error();
+      const list = await r.json();
+      ul.innerHTML = "";
+      if (!list.length) { ul.innerHTML = '<li class="empty">No sessions yet.</li>'; return; }
+      const now = new Date();
+      for (const s of list.slice(0, 15)) {
+        const li = document.createElement("li");
+        if (s.expires && new Date(s.expires) < now) li.className = "expired";
+        const a = document.createElement("a");
+        a.href = new URL(`sessions/${s.tag}/`, SITE_BASE).href;
+        a.textContent = s.tag;
+        const names = document.createElement("span");
+        names.className = "names";
+        names.textContent = s.titles && s.titles.length ? s.titles.join(", ") : "";
+        li.append(a, names);
+        ul.appendChild(li);
       }
-
-      if (attempts >= maxAttempts) {
-        clearInterval(poll);
-        log("Timed out waiting for session page. Check GitHub Actions.", "err");
-        setStatus("Timed out");
-        setProgress(false);
-        document.getElementById("runBtn").disabled = false;
-        polling = false;
-      }
-    }, 8000);
+    } catch (e) {
+      ul.innerHTML = '<li class="empty">No sessions yet.</li>';
+    }
   }
+
+  $("runBtn").addEventListener("click", start);
+  $("urls").addEventListener("keydown", e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) start(); });
+  loadSessions();
+
+  // Resume tracking after a reload or a closed tab.
+  try {
+    const pending = JSON.parse(localStorage.getItem(STORE_KEY) || "null");
+    if (pending && Date.now() - pending.started < RUN_STALE) {
+      step("dispatch", "done");
+      log(`Resuming run #${pending.runId}…`, "", { href: runUrl(pending.runId), text: "View on GitHub" });
+      follow(pending.runId);
+    } else {
+      localStorage.removeItem(STORE_KEY);
+    }
+  } catch (e) { localStorage.removeItem(STORE_KEY); }
 </script>
 </body>
 </html>
